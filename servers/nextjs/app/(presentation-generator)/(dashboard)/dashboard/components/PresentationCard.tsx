@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 import { Card } from "@/components/ui/card";
 import { DashboardApi } from "@/app/(presentation-generator)/services/api/dashboard";
@@ -28,6 +29,8 @@ export const PresentationCard = ({
   presentation: any;
   onDeleted?: (presentationId: string) => void;
 }) => {
+  const t = useTranslations("Dashboard");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const pathname = usePathname();
   const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
@@ -96,13 +99,13 @@ export const PresentationCard = ({
         presentation_id: id,
         slide_count: presentation?.slides?.length || 0,
       });
-      notify.success("Presentation deleted", "The presentation was removed from your dashboard.");
+      notify.success(t("deleteSuccess"), t("deleteSuccessDesc"));
       setShowDeleteDialog(false);
       if (onDeleted) {
         onDeleted(id);
       }
     } else {
-      notify.error("Could not delete presentation", response?.message || "Something went wrong while deleting the presentation.");
+      notify.error(t("deleteError"), response?.message || t("deleteErrorDesc"));
     }
     setIsDeleting(false);
   };
@@ -151,7 +154,7 @@ export const PresentationCard = ({
                     setShowDeleteDialog(true);
                   }}
                 >
-                  <p>Delete</p>
+                  <p>{tCommon("delete")}</p>
                   <Trash className="w- h-4 text-red-500" />
                 </button>
               </PopoverContent>
@@ -183,12 +186,12 @@ export const PresentationCard = ({
                 <AlertTriangle className="h-6 w-6 text-red-500" />
               </div>
               <h3 className="mb-2 text-lg font-semibold text-[#191919]">
-                Delete Presentation?
+                {t("deleteTitle")}
               </h3>
               <p className="text-sm leading-relaxed text-gray-500">
-                You are about to delete{" "}
+                {t("deleteConfirm")}{" "}
                 <span className="font-medium text-gray-700">&quot;{title}&quot;</span>.
-                This action cannot be undone.
+                {t("deleteWarning")}
               </p>
             </div>
             <div className="flex border-t border-gray-100">
@@ -197,7 +200,7 @@ export const PresentationCard = ({
                 disabled={isDeleting}
                 className="flex-1 px-4 py-3.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Cancel
+                {tCommon("cancel")}
               </button>
               <button
                 onClick={() => void handleDelete()}
@@ -207,10 +210,10 @@ export const PresentationCard = ({
                 {isDeleting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Deleting...
+                    {t("deleting")}
                   </>
                 ) : (
-                  "Delete"
+                  tCommon("delete")
                 )}
               </button>
             </div>

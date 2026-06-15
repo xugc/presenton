@@ -3,6 +3,7 @@
 import React, { ChangeEvent, useEffect, useMemo, useState } from 'react'
 import { File, Paperclip, Plus, X } from 'lucide-react'
 import { notify } from '@/components/ui/sonner'
+import { useTranslations } from 'next-intl'
 
 interface SupportingDocProps {
     files: File[]
@@ -65,6 +66,7 @@ const SupportingDoc = ({
     accept = ACCEPT_DEFAULT,
     multiple = true,
 }: SupportingDocProps) => {
+    const t = useTranslations('Upload')
     const [isDragging, setIsDragging] = useState(false)
     const [previewUrls, setPreviewUrls] = useState<(string | null)[]>([])
 
@@ -88,7 +90,7 @@ const SupportingDoc = ({
     const handleValidate = (filesToReview: File[]) => {
         const disallowed = filesToReview.filter((file) => !isAllowedFile(file))
         if (disallowed.length > 0) {
-            notify.error('Some files are not supported', 'Supported: Word, PowerPoint, spreadsheets, PDF/TXT, and image files.')
+            notify.error(t('filesNotSupported'), t('supportedFormats'))
         }
     }
 
@@ -97,7 +99,7 @@ const SupportingDoc = ({
             return candidateFiles
         }
 
-        notify.warning('Maximum file limit reached', `You can upload up to ${MAX_SUPPORTED_FILES} documents only.`)
+        notify.warning(t('maxFilesReached'), t('maxFilesDesc', { max: MAX_SUPPORTED_FILES }))
 
         return candidateFiles.slice(0, MAX_SUPPORTED_FILES)
     }
@@ -112,7 +114,7 @@ const SupportingDoc = ({
         onFilesChange(allowedFiles)
         handleValidate(nextFiles)
         if (allowedFiles.length > files.length) {
-            notify.success('Files selected', `${allowedFiles.length - files.length} file(s) have been added.`)
+            notify.success(t('filesAdded'), t('filesAddedDesc', { count: allowedFiles.length - files.length }))
         }
         e.currentTarget.value = ''
     }
@@ -130,7 +132,7 @@ const SupportingDoc = ({
         onFilesChange(allowedFiles)
         handleValidate(nextFiles)
         if (allowedFiles.length > files.length) {
-            notify.success('Files selected', `${allowedFiles.length - files.length} file(s) have been added.`)
+            notify.success(t('filesAdded'), t('filesAddedDesc', { count: allowedFiles.length - files.length }))
         }
     }
 
@@ -168,7 +170,7 @@ const SupportingDoc = ({
                     data-testid="attachments-clear-button"
                     aria-disabled={!hasFiles}
                 >
-                    Clear all
+                    {t('clearAll')}
                 </button>}
             </div>
 
@@ -192,7 +194,7 @@ const SupportingDoc = ({
                             <Plus className='w-3 h-3' />
                         </div>
                     </div>
-                    <p className='text-[#808080] text-sm  font-normal'>(Office docs, spreadsheets, images, PDF/TXT)</p>
+                    <p className='text-[#808080] text-sm  font-normal'>{t('supportedFormatsShort')}</p>
                 </div>
             </label>
 
@@ -234,7 +236,7 @@ const SupportingDoc = ({
                     </ul>
                     {filteredFiles.length !== files.length && (
                         <p className="mt-2 text-xs text-amber-600 font-syne">
-                            Some files were skipped. Supported: Word, PowerPoint, spreadsheets, PDF/TXT, and image files.
+                            {t('someSkipped')}
                         </p>
                     )}
                 </div>

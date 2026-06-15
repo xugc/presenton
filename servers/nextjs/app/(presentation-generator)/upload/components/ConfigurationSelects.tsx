@@ -1,3 +1,4 @@
+"use client";
 import {
     Select,
     SelectContent,
@@ -7,6 +8,7 @@ import {
 } from "@/components/ui/select";
 import { LanguageType, PresentationConfig } from "../type";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, ChevronUp, Languages } from "lucide-react";
 import {
     Command,
@@ -45,6 +47,7 @@ const SlideCountSelect: React.FC<{
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }> = ({ value, onValueChange, open, onOpenChange }) => {
+    const t = useTranslations("Upload");
     const [customInput, setCustomInput] = useState(
         value && !SLIDE_OPTIONS.includes(value as SlideOption) ? value : ""
     );
@@ -72,7 +75,7 @@ const SlideCountSelect: React.FC<{
         }
     };
 
-    const displayLabel = value ? `${value} slides` : "Auto slides";
+    const displayLabel = value ? `${value} ${t("slides")}` : t("autoSlides");
 
     return (
         <Popover open={open} onOpenChange={onOpenChange}>
@@ -123,7 +126,7 @@ const SlideCountSelect: React.FC<{
                             placeholder="--"
                             className="h-8 w-16 px-2 text-sm"
                         />
-                        <span className="text-sm font-medium">slides</span>
+                        <span className="text-sm font-medium">{t("slides")}</span>
                     </div>
                 </div>
                 <Command>
@@ -132,7 +135,7 @@ const SlideCountSelect: React.FC<{
                             {SLIDE_OPTIONS.map((option) => (
                                 <CommandItem
                                     key={option}
-                                    value={`${option} slides`}
+                                    value={`${option} ${t("slides")}`}
                                     role="option"
                                     onSelect={() => {
                                         onValueChange(option);
@@ -147,7 +150,7 @@ const SlideCountSelect: React.FC<{
                                             value === option ? "opacity-100" : "opacity-0"
                                         )}
                                     />
-                                    {option} slides
+                                    {option} {t("slides")}
                                 </CommandItem>
                             ))}
                         </CommandGroup>
@@ -166,7 +169,9 @@ const LanguageSelect: React.FC<{
     onValueChange: (value: string) => void;
     open: boolean;
     onOpenChange: (open: boolean) => void;
-}> = ({ value, onValueChange, open, onOpenChange }) => (
+}> = ({ value, onValueChange, open, onOpenChange }) => {
+    const t = useTranslations("Upload");
+    return (
     <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
             <button
@@ -179,7 +184,7 @@ const LanguageSelect: React.FC<{
                 <Languages className="w-3.5 h-3.5" />
                 <span className="w-[40px] text-left">
                     <span className="text-xs font-medium truncate block">
-                        {value || "Select language"}
+                        {value || t("selectLanguage")}
                     </span>
                 </span>
                 <ChevronUp className="ml-2 h-4 w-4 shrink-0" />
@@ -189,11 +194,11 @@ const LanguageSelect: React.FC<{
         <PopoverContent className="w-[300px] p-0" align="end">
             <Command>
                 <CommandInput
-                    placeholder="Search language..."
+                    placeholder={t("searchLanguage")}
                     className="font-instrument_sans"
                 />
                 <CommandList>
-                    <CommandEmpty>No language found.</CommandEmpty>
+                    <CommandEmpty>{t("noLanguage")}</CommandEmpty>
                     <CommandGroup>
                         {Object.values(LanguageType).map((language) => (
                             <CommandItem
@@ -220,7 +225,8 @@ const LanguageSelect: React.FC<{
             </Command>
         </PopoverContent>
     </Popover>
-);
+    );
+};
 
 export function ConfigurationSelects({
     config,

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import React, { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { templates as templateGroups, getTemplatesByTemplateName } from "@/app/p
 import { setupImageUrlConverter } from "@/utils/image-url-converter";
 
 const GroupLayoutPreview = () => {
+  const t = useTranslations("Template");
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -60,10 +62,10 @@ const GroupLayoutPreview = () => {
 
     const success = await TemplateService.deleteCustomTemplate(customTemplateId);
     if (success.success) {
-      notify.success("Template deleted", "The template was deleted successfully.");
+      notify.success(t("deleteTemplate"), "The template was deleted successfully.");
       router.push("/templates");
     } else {
-      notify.error("Could not delete template", "Something went wrong while deleting the template.");
+      notify.error(t("loadError"), "Something went wrong while deleting the template.");
     }
   };
 
@@ -73,7 +75,7 @@ const GroupLayoutPreview = () => {
         <Header />
         <div className="flex items-center justify-center py-24">
           <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-          <span className="ml-3 text-gray-600">Compiling templates...</span>
+          <span className="ml-3 text-gray-600">{t("compiling")}</span>
         </div>
       </div>
     );
@@ -84,11 +86,11 @@ const GroupLayoutPreview = () => {
       <div className="min-h-screen bg-gray-50">
         <Header />
         <div className="flex flex-col items-center justify-center py-24">
-          <h2 className="text-2xl font-bold text-red-600 mb-4">Error loading template</h2>
+          <h2 className="text-2xl font-bold text-red-600 mb-4">{t("loadError")}</h2>
           <p className="text-gray-600 mb-4">{customError}</p>
           <Button onClick={() => router.push("/templates")}>
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Templates
+            {t("backToTemplates")}
           </Button>
         </div>
       </div>
@@ -104,11 +106,11 @@ const GroupLayoutPreview = () => {
         <Header />
         <div className="flex flex-col items-center justify-center py-24">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            Template not found
+            {t("notFound")}
           </h2>
           <Button onClick={() => router.push("/templates")}>
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Templates
+            {t("backToTemplates")}
           </Button>
         </div>
       </div>
@@ -145,7 +147,7 @@ const GroupLayoutPreview = () => {
                   className="flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50"
                 >
                   <Trash2 className="w-4 h-4" />
-                  Delete Template
+                  {t("deleteTemplate")}
                 </Button>
               </div>
             )}

@@ -1,14 +1,17 @@
+"use client";
 import React, { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 
 const LoadingState = () => {
+    const t = useTranslations("Presentation");
     const [currentTipIndex, setCurrentTipIndex] = useState(0);
     const tips = [
-        "We're crafting your presentation with AI magic ✨",
-        "Analyzing your content for perfect slides 📊",
-        "Organizing information for maximum impact 🎯",
-        "Adding visual elements to engage your audience 🎨",
-        "Almost there! Putting final touches ⚡️"
+        t("loadingMessages.0"),
+        t("loadingMessages.1"),
+        t("loadingMessages.2"),
+        t("loadingMessages.3"),
+        t("loadingMessages.4"),
     ];
 
     useEffect(() => {
@@ -30,7 +33,7 @@ const LoadingState = () => {
                             aria-label="Loading"
                         />
                         <h2 className="text-2xl font-semibold text-gray-800">
-                            Creating Your Presentation
+                            {t("creating")}
                         </h2>
                     </div>
                     <div className="w-full max-w-md bg-white/80 backdrop-blur-sm rounded-xl shadow-sm p-6 mb-4">

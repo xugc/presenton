@@ -11,6 +11,7 @@
 
 "use client";
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { clearOutlines, setPresentationId } from "@/store/slices/presentationGeneration";
@@ -112,6 +113,7 @@ const getSelectedImageQuality = (config?: LLMConfig): string => {
 };
 
 const UploadPage = () => {
+  const t = useTranslations("Upload");
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useDispatch();
@@ -216,7 +218,7 @@ const UploadPage = () => {
       return true;
     } catch (error: any) {
       notify.error(
-        "Image provider unavailable",
+        t("imageProviderUnavailable"),
         error?.message ||
         `Unable to reach ${selectedProvider} right now. Please check your API key/settings and try again.`
       );
@@ -231,19 +233,19 @@ const UploadPage = () => {
   const validateConfiguration = (): boolean => {
     if (!config.language) {
       trackUploadValidationFailure("language_missing");
-      notify.warning("Language required", "Please select a language.");
+      notify.warning(t("languageRequired"), t("languageRequiredDesc"));
       return false;
     }
 
     if (files.length > 0 && config.language === LanguageType.Auto) {
       trackUploadValidationFailure("language_auto_with_documents");
-      notify.warning("Language required", "Please choose a language before processing uploaded documents.");
+      notify.warning(t("languageRequired"), t("languageRequiredForDocs"));
       return false;
     }
 
     if (!config.prompt.trim() && files.length === 0) {
       trackUploadValidationFailure("prompt_or_document_missing");
-      notify.warning("Input required", "Provide a prompt or upload at least one document.");
+      notify.warning(t("inputRequired"), t("inputRequiredDesc"));
       return false;
     }
     return true;
@@ -282,10 +284,10 @@ const UploadPage = () => {
   const handleDocumentProcessing = async () => {
     setLoadingState({
       isLoading: true,
-      message: "Processing documents...",
+      message: t("processingDocs"),
       showProgress: true,
       duration: 90,
-      extra_info: files.length > 0 ? "It might take a few minutes for large documents." : "",
+      extra_info: files.length > 0 ? t("processingDocsDesc") : "",
     });
 
     let documents = [];
@@ -329,7 +331,7 @@ const UploadPage = () => {
   const handleDirectPresentationGeneration = async () => {
     setLoadingState({
       isLoading: true,
-      message: "Generating outlines...",
+      message: t("generatingOutlines"),
       showProgress: true,
       duration: 30,
     });
@@ -374,8 +376,8 @@ const UploadPage = () => {
       showProgress: false,
     });
     notify.error(
-      "Generation failed",
-      error.message || "Something went wrong while starting your presentation."
+      t("generationFailed"),
+      error.message || t("generationFailedDesc")
     );
   };
 
@@ -408,7 +410,7 @@ const UploadPage = () => {
           </div>
         </div>
         <div className="p-4 ">
-          <h3 className="text-sm font-medium text-[#333333] mb-2">Attachments (optional)</h3>
+          <h3 className="text-sm font-medium text-[#333333] mb-2">{t("attachments")}</h3>
           <SupportingDoc
             files={[...files]}
             onFilesChange={setFiles}
@@ -423,7 +425,7 @@ const UploadPage = () => {
             }}
             className="w-fit mr-0 ml-auto rounded-[28px] flex items-center justify-center py-5 px-4  text-[#101323] font-syne font-semibold text-xs  "
           >
-            <span>Get Started</span>
+            <span>{t("getStarted")}</span>
             <ChevronRight className="!w-5 !h-5 " />
           </Button>
         </div>

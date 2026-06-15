@@ -1,7 +1,9 @@
+"use client";
 import React from "react";
 import { PresentationCard } from "./PresentationCard";
 import { PresentationResponse } from "@/app/(presentation-generator)/services/api/dashboard";
 import { EmptyState } from "./EmptyState";
+import { useTranslations } from "next-intl";
 
 interface PresentationGridProps {
   presentations: PresentationResponse[];
@@ -16,6 +18,7 @@ export const PresentationGrid = ({
   error = null,
   onPresentationDeleted,
 }: PresentationGridProps) => {
+  const t = useTranslations("Dashboard");
   const ShimmerCard = () => (
     <div className="flex min-h-[216px] flex-col overflow-hidden rounded-[12px] border border-[#EDEEEF] bg-[#F8FBFB] shadow-none animate-pulse">
       <div className="relative flex-1 overflow-hidden p-4">
@@ -57,7 +60,7 @@ export const PresentationGrid = ({
             onClick={() => window.location.reload()}
             className="text-primary hover:text-primary/80 underline"
           >
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   ChevronDown,
   ChevronRight,
@@ -27,7 +28,7 @@ import type { ChatStreamTrace } from "../../services/api/chat";
 import { is } from "@babel/types";
 import ToolTip from "@/components/ToolTip";
 
-const suggestions: { id: string; icon: ReactNode; suggestion: string }[] = [
+const getSuggestions = (t: (key: string) => string): { id: string; icon: ReactNode; suggestion: string }[] => [
   {
     id: "generate",
     icon: (
@@ -96,7 +97,7 @@ const suggestions: { id: string; icon: ReactNode; suggestion: string }[] = [
         </defs>
       </svg>
     ),
-    suggestion: "Generate a full presentation from my topic",
+    suggestion: t("suggestions.generateFull"),
   },
   {
     id: "improve",
@@ -148,7 +149,7 @@ const suggestions: { id: string; icon: ReactNode; suggestion: string }[] = [
         </defs>
       </svg>
     ),
-    suggestion: "Improve this slide content",
+    suggestion: t("suggestions.improveSlide"),
   },
   {
     id: "rewrite",
@@ -175,7 +176,7 @@ const suggestions: { id: string; icon: ReactNode; suggestion: string }[] = [
         />
       </svg>
     ),
-    suggestion: "Rewrite this content professionally",
+    suggestion: t("suggestions.rewritePro"),
   },
   {
     id: "notes",
@@ -214,7 +215,7 @@ const suggestions: { id: string; icon: ReactNode; suggestion: string }[] = [
         />
       </svg>
     ),
-    suggestion: "Add speaker notes to this slide",
+    suggestion: t("suggestions.addNotes"),
   },
 ];
 
@@ -504,6 +505,8 @@ const Chat = ({
   onChatSendingStateChange,
   onFollowModeChange,
 }: ChatProps) => {
+  const t = useTranslations("Chat");
+  const suggestions = getSuggestions(t);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -599,7 +602,7 @@ const Chat = ({
           error instanceof Error
             ? error.message
             : "Could not load previous chat";
-        notify.error("Could not load chat", detail);
+        notify.error(t("loadError"), detail);
       } finally {
         if (!cancelled) {
           setIsHistoryLoading(false);
@@ -794,7 +797,7 @@ const Chat = ({
         "Failed to refresh presentation after tool mutation:",
         error
       );
-      notify.error("Refresh failed", "Slides were saved, but refresh failed.");
+      notify.error(t("chatError"), t("slidesSavedRefreshFailed"));
     } finally {
       refreshInFlightRef.current = false;
       if (refreshQueuedRef.current) {
@@ -822,8 +825,8 @@ const Chat = ({
     } catch (error) {
       console.error("Failed to refresh presentation after chat update:", error);
       notify.error(
-        "Refresh failed",
-        "Chat completed, but slide refresh failed."
+        t("chatError"),
+        t("completedRefreshFailed")
       );
     }
   };
@@ -923,8 +926,8 @@ const Chat = ({
 
     if (!presentationId) {
       notify.error(
-        "Presentation not ready",
-        "The presentation is not ready yet."
+        t("notReady"),
+        t("notReadyDesc")
       );
       return;
     }
@@ -1091,7 +1094,7 @@ const Chat = ({
           content: message,
         },
       ]);
-      notify.error("Chat error", message);
+      notify.error(t("chatError"), message);
     } finally {
       setActiveMutationToolCount(0);
       if (abortControllerRef.current === streamAbortController) {
@@ -1144,12 +1147,12 @@ const Chat = ({
                 fill="#7A5AF8"
               />
             </svg>
-            AI Assistant
+            {t("title")}
           </h4>
           {isSending && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F3FF] px-2 py-0.5 text-[10px] font-medium text-[#6941C6]">
               <Loader2 className="h-2.5 w-2.5 animate-spin" />
-              Live
+              {t("live")}
             </span>
           )}
         </div>
@@ -1158,8 +1161,8 @@ const Chat = ({
           onClick={resetChat}
           disabled={isSending || isHistoryLoading}
           className="rounded-full p-1 text-[#8C8C8C] transition-colors hover:bg-[#F7F7F7] hover:text-[#191919] disabled:cursor-not-allowed disabled:opacity-50"
-          aria-label="Reset chat"
-          title="Reset chat"
+          aria-label={t("resetChat")}
+          title={t("resetChat")}
         >
           <RefreshCw className="h-4 w-4" />
         </button>
@@ -1169,13 +1172,13 @@ const Chat = ({
         {isHistoryLoading && messages.length === 0 ? (
           <div className="flex items-center justify-center py-8 text-sm text-[#99A1AF]">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Loading chat…
+            {t("loading")}
           </div>
         ) : messages.length === 0 ? (
           <>
             <div>
               <h4 className="mb-2 text-[10px] font-normal leading-[15px] tracking-[0.367px] text-[#99A1AF]">
-                SUGGESTIONS
+                {t("suggestionsLabel").toUpperCase()}
               </h4>
               <div className="flex flex-col gap-1.5">
                 {suggestions.map((suggestion) => (
@@ -1258,7 +1261,7 @@ const Chat = ({
                     <div className="text-sm font-normal leading-5 text-[#535862]">
                       {isSending && message.role === "assistant"
                         ? message.activity?.[message.activity.length - 1]
-                            ?.label || "Working on it..."
+                            ?.label || t("thinking")
                         : ""}
                     </div>
                   )}
@@ -1274,7 +1277,7 @@ const Chat = ({
                         ) : (
                           <ChevronRight className="h-3 w-3" />
                         )}
-                        <span>Thinking</span>
+                        <span>{t("thinking")}</span>
                         {message.activity.some(
                           (item) => item.state === "running"
                         ) && (
@@ -1333,7 +1336,7 @@ const Chat = ({
           disabled={isSending || isHistoryLoading}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Improve your slides..."
+          placeholder={t("inputPlaceholder")}
           aria-invalid={Boolean(errorMessage)}
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -1342,8 +1345,8 @@ const Chat = ({
               type="button"
               disabled
               className="inline-flex h-[28px] items-center rounded-[64px] disabled:opacity-50"
-              aria-label="Attach files"
-              title="Attachments are not supported yet"
+              aria-label={t("noAttachments")}
+              title={t("noAttachments")}
             >
               <Plus className="h-3 w-3 text-black" />
             </button>
@@ -1360,8 +1363,8 @@ const Chat = ({
             <ToolTip
               content={
                 isFollowAgentEnabled
-                  ? "Disable follow AI mode"
-                  : "Enable follow AI mode"
+                  ? t("disableFollow")
+                  : t("enableFollow")
               }
             >
               <button
@@ -1371,13 +1374,13 @@ const Chat = ({
                 className={`inline-flex h-[28px] items-center gap-1 rounded-[64px]  text-[11px] font-medium transition-colors  disabled:cursor-not-allowed disabled:opacity-50`}
                 aria-label={
                   isFollowAgentEnabled
-                    ? "Disable follow AI mode"
-                    : "Enable follow AI mode"
+                    ? t("disableFollow")
+                    : t("enableFollow")
                 }
                 title={
                   isFollowAgentEnabled
-                    ? "Follow AI is on: auto-jump to active slide"
-                    : "Follow AI is off"
+                    ? t("followOn")
+                    : t("followOff")
                 }
               >
                 <svg
@@ -1441,14 +1444,14 @@ const Chat = ({
                 type="button"
                 onClick={stopStreaming}
                 className="flex items-center gap-1.5 whitespace-nowrap rounded-[34px] border border-[#E4E7EC] bg-white px-3 py-2 text-sm font-medium text-[#344054] transition-colors hover:bg-[#F9FAFB]"
-                aria-label="Stop chat response"
+                aria-label={t("stop")}
               >
                 <Loader2
                   className="h-3 w-3 animate-spin text-[#667085]"
                   aria-hidden="true"
                 />
                 <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-                Stop
+                {t("stop")}
               </button>
             ) : (
               <button
@@ -1462,7 +1465,7 @@ const Chat = ({
                 }}
               >
                 <Send className="h-3 w-3 text-[#191919]" />
-                Send
+                {t("send")}
               </button>
             )}
           </div>

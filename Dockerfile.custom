@@ -1,0 +1,23 @@
+# 用官方预构建镜像作为底座（跳过 chromium / tesseract 等系统包安装）
+FROM ghcr.io/presenton/presenton:latest AS base
+
+# 单独构建我们修改过的 Next.js（只需要 Node，内存消耗小）
+FROM node:20-bookworm-slim AS nextjs-builder
+
+WORKDIR /app/servers/nextjs
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY servers/nextjs/package.json servers/nextjs/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm install --legacy-peer-deps
+
+COPY servers/nextjs /app/servers/nextjs
+RUN npm run build && rm -rf .next-build/cache
+
+# 最终镜像：官方底座 + 我们新编译的 Next.js
+FROM base
+
+COPY --from=nextjs-builder /app/servers/nextjs/.next-build/standalone/ /app/servers/nextjs/
+COPY --from=nextjs-builder /app/servers/nextjs/public /app/servers/nextjs/public
+COPY --from=nextjs-builder /app/servers/nextjs/.next-build/static /app/servers/nextjs/.next-build/static

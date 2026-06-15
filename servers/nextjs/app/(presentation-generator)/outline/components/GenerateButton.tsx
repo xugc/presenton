@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingState } from "../types/index";
 import { TemplateLayoutsWithSettings } from "@/app/presentation-templates/utils";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface GenerateButtonProps {
   loadingState: LoadingState;
@@ -17,14 +18,15 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
   selectedTemplate,
   onSubmit,
 }) => {
+  const t = useTranslations("GenerateButton");
   const isDisabled =
     loadingState.isLoading || streamState.isLoading || streamState.isStreaming;
 
   const getButtonText = () => {
     if (loadingState.isLoading) return loadingState.message;
-    if (streamState.isLoading || streamState.isStreaming) return "Loading...";
-    if (!selectedTemplate) return "Select a Template";
-    return "Generate Presentation";
+    if (streamState.isLoading || streamState.isStreaming) return t("loading");
+    if (!selectedTemplate) return t("selectTemplate");
+    return t("generate");
   };
 
   return (

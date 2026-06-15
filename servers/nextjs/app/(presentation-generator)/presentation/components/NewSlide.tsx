@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import React, {
   useEffect,
   useState,
@@ -100,6 +101,7 @@ const NewSlideV1 = ({
   index,
   presentationId,
 }: NewSlideV1Props) => {
+  const t = useTranslations("Presentation");
   const dispatch = useDispatch();
   const pathname = usePathname();
   const [layouts, setLayouts] = useState<any[]>([]);
@@ -139,7 +141,7 @@ const NewSlideV1 = ({
         setShowNewSlideSelection(false);
       } catch (error: any) {
         console.error(error);
-        notify.error("Could not add slide", "Something went wrong while adding the new slide.");
+        notify.error(t("addLayoutFailed"), t("addLayoutFailedDesc"));
       }
     },
     [
@@ -200,7 +202,7 @@ const NewSlideV1 = ({
     >
       <button
         type="button"
-        aria-label="Close layout picker"
+        aria-label={t("closeLayoutPicker")}
         onClick={() => setShowNewSlideSelection(false)}
         className="absolute right-0 top-[-52px] z-50 flex h-10 w-10 items-center justify-center rounded-full border border-[#EDEEEF] bg-white text-[#191919] shadow-[0_6.6px_13.2px_rgba(0,0,0,0.10)] transition hover:bg-[#F7F6F9]"
       >
@@ -213,10 +215,10 @@ const NewSlideV1 = ({
             id="choose-slide-layout-title"
             className="text-base font-medium leading-tight text-[#191919]"
           >
-            Choose Slide Layout
+            {t("chooseLayout")}
           </h2>
           <p className="mt-1 text-xs font-normal leading-none text-[#7A7A85]">
-            {loading ? "Loading layouts" : layoutCountText}
+            {loading ? t("loadingLayouts") : layoutCountText}
           </p>
         </div>
         {loading && (
@@ -241,7 +243,7 @@ const NewSlideV1 = ({
           </div>
         ) : (
           <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-[#D9D9E1] bg-[#FAFAFB] text-sm text-[#7A7A85]">
-            No layouts available.
+            {t("noLayouts")}
           </div>
         )}
       </div>

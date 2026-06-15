@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
@@ -41,6 +42,7 @@ const SidePanel = ({
 
   loading,
 }: SidePanelProps) => {
+  const t = useTranslations("Presentation");
   const pathname = usePathname();
   const [showNewSlideSelection, setShowNewSlideSelection] = useState(false);
 
@@ -213,7 +215,7 @@ const SidePanel = ({
           >
             <Plus className="w-3.5 h-3.5" />
             <span className="text-[11px] font-normal text-[#000000]">
-              Add Slide
+              {t("addSlide")}
             </span>
           </button>
         </div>

@@ -340,6 +340,61 @@
     "creationFailed": "创建失败",
     "creationFailedDesc": "创建演示文稿时出现错误。"
   },
+  "BuiltinTemplates": {
+    "layouts": "布局",
+    "general": {
+      "name": "通用",
+      "description": "适用于常见演示元素的通用布局"
+    },
+    "modern": {
+      "name": "现代",
+      "description": "简洁专业的现代白蓝商务演示布局"
+    },
+    "standard": {
+      "name": "标准",
+      "description": "标准演示布局"
+    },
+    "swift": {
+      "name": "简约",
+      "description": "轻量简约的演示布局"
+    },
+    "code": {
+      "name": "代码",
+      "description": "面向开发者的代码块、终端命令、文件树、API 及技术指标布局"
+    },
+    "education": {
+      "name": "教育",
+      "description": "适用于教学的课程大纲、课时计划、时间线及统计数据布局"
+    },
+    "product-overview": {
+      "name": "产品概览",
+      "description": "产品概览与功能介绍演示布局"
+    },
+    "report": {
+      "name": "报告",
+      "description": "报告演示布局"
+    },
+    "pitch-deck": {
+      "name": "路演",
+      "description": "包含封面、问题、价值主张、商业模式、融资等路演演示布局"
+    },
+    "neo-general": {
+      "name": "新通用",
+      "description": "全新通用演示元素布局"
+    },
+    "neo-standard": {
+      "name": "新标准",
+      "description": "全新标准演示布局"
+    },
+    "neo-modern": {
+      "name": "新现代",
+      "description": "全新现代演示布局"
+    },
+    "neo-swift": {
+      "name": "新简约",
+      "description": "全新轻量简约演示布局"
+    }
+  },
   "Embed": {
     "title": "选择演示模板",
     "slides": "张幻灯片",

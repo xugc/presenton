@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useCallback, memo } from "react";
+import { useTranslations } from "next-intl";
 
 import { TemplateLayoutsWithSettings } from "@/app/presentation-templates/utils";
 import { templates } from "@/app/presentation-templates";
@@ -26,6 +27,16 @@ const BuiltInTemplateCard = memo(function BuiltInTemplateCard({
   onSelect: (template: TemplateLayoutsWithSettings) => void;
 }) {
   const handleClick = useCallback(() => onSelect(template), [onSelect, template]);
+  const tTemplates = useTranslations("BuiltinTemplates");
+
+  const displayName = (() => {
+    try { return tTemplates(`${template.id}.name` as any); }
+    catch { return template.name; }
+  })();
+  const displayDescription = (() => {
+    try { return tTemplates(`${template.id}.description` as any); }
+    catch { return template.description; }
+  })();
 
   return (
     <Card
@@ -44,10 +55,10 @@ const BuiltInTemplateCard = memo(function BuiltInTemplateCard({
       <div className="flex items-center justify-between px-6 py-5 bg-white border-t border-[#EDEEEF] relative z-40">
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-bold text-gray-900 capitalize font-syne">
-            {template.name}
+            {displayName}
           </h3>
           <p className="text-xs text-gray-600 line-clamp-2 font-syne">
-            {template.description}
+            {displayDescription}
           </p>
         </div>
       </div>

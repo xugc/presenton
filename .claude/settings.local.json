@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(grep -E \"\\\\.\\(py\\)$\")",
-      "Bash(xargs grep:*)"
+      "Bash(xargs grep:*)",
+      "Bash(grep -E '\\\\.tsx$')",
+      "Bash(find . -name \"*.tsx\" -type f -exec grep -l \"export const.*layoutId\\\\|export const.*slideLayoutId\" {} \\\\;)"
     ]
   }
 }

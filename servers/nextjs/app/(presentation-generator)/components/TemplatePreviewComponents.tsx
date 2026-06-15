@@ -1,5 +1,6 @@
 "use client";
 import React, { memo, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { TemplateWithData } from "@/app/presentation-templates/utils";
 import { CompiledLayout } from "@/app/hooks/compileLayout";
@@ -21,9 +22,10 @@ export function TemplatePreviewStage({ children }: { children: React.ReactNode }
 }
 
 export const LayoutsBadge = memo(function LayoutsBadge({ count }: { count: number }) {
+    const t = useTranslations("BuiltinTemplates");
     return (
         <span className="text-xs font-syne absolute top-3.5 left-4 z-40 inline-flex items-center rounded-full bg-[#333333] px-3 py-1 font-semibold text-white">
-            Layouts-{count}
+            {t("layouts")}-{count}
         </span>
     );
 });

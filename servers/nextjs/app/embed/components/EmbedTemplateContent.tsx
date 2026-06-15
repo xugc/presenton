@@ -12,6 +12,7 @@ import { PresentationGenerationApi } from "@/app/(presentation-generator)/servic
 import { getCustomTemplateDetails } from "@/app/hooks/useCustomTemplates";
 import { TemplateLayoutsWithSettings } from "@/app/presentation-templates/utils";
 import TemplateSelection from "@/app/(presentation-generator)/outline/components/TemplateSelection";
+import { getApiUrl } from "@/utils/api";
 
 /**
  * 解码大纲参数
@@ -54,12 +55,74 @@ export default function EmbedTemplateContent() {
     TemplateLayoutsWithSettings | string | null
   >(null);
 
+  const [authReady, setAuthReady] = useState(false);
   const [initLoading, setInitLoading] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [generatingMessage, setGeneratingMessage] = useState("");
 
+  // Auto-login: check auth status and login with URL params or env-var defaults
   useEffect(() => {
+    const doAutoLogin = async () => {
+      try {
+        const statusRes = await fetch(getApiUrl("/api/v1/auth/status"), {
+          credentials: "include",
+        });
+        if (statusRes.ok) {
+          const status = await statusRes.json();
+          if (status.authenticated) {
+            setAuthReady(true);
+            return;
+          }
+        }
+      } catch {
+        // ignore — proceed to login attempt
+      }
+
+      // Not authenticated: try to login
+      const usernameParam = searchParams.get("username");
+      const passwordParam = searchParams.get("password");
+
+      try {
+        let loginRes: Response;
+        if (usernameParam && passwordParam) {
+          // Direct login with credentials from URL params
+          loginRes = await fetch(getApiUrl("/api/v1/auth/login"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ username: usernameParam, password: passwordParam }),
+          });
+        } else {
+          // Use server-side env-var defaults (AUTH_USERNAME / AUTH_PASSWORD)
+          loginRes = await fetch("/api/embed-auto-login", {
+            method: "POST",
+            credentials: "include",
+          });
+        }
+
+        if (!loginRes.ok) {
+          const err = await loginRes.json().catch(() => ({ error: "登录失败" }));
+          setInitError(`自动登录失败：${err.error || loginRes.statusText}`);
+          setInitLoading(false);
+          return;
+        }
+      } catch (e) {
+        setInitError(`自动登录失败：${String(e)}`);
+        setInitLoading(false);
+        return;
+      }
+
+      setAuthReady(true);
+    };
+
+    doAutoLogin();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+
     const userIdParam = searchParams.get("user_id");
     const outlinesParam = searchParams.get("outlines");
 
@@ -102,7 +165,7 @@ export default function EmbedTemplateContent() {
         setInitLoading(false);
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authReady]);
 
   const handleGenerate = useCallback(async () => {
     if (!selectedTemplate) {

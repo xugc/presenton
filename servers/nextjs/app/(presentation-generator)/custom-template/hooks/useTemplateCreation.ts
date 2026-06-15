@@ -279,7 +279,7 @@ export const useTemplateCreation = () => {
         slideIndex: number,
         autoAdvance: boolean = true,
         retry: boolean = false,
-        _isAutoRetry: boolean = false
+        _autoRetryCount: number = 0
     ): Promise<SlideLayoutResponse | null> => {
         // Mark slide as processing
         setSlides(prev => prev.map((s, i) =>
@@ -413,10 +413,10 @@ export const useTemplateCreation = () => {
                 error instanceof Error ? error.message : "Layout creation failed";
             const isVisionModelError = errorMessage.includes(TEMPLATE_VISION_MODEL_MARKER);
 
-            // Auto-retry once on transient failures; vision/model capability errors won't recover.
-            if (!_isAutoRetry && !isVisionModelError) {
-                console.log(`Auto-retrying slide ${slideIndex + 1} after API failure...`);
-                return createSlideLayout(templateId, slideIndex, autoAdvance, true, true);
+            // Auto-retry up to 2 times on transient failures; vision/model capability errors won't recover.
+            if (_autoRetryCount < 2 && !isVisionModelError) {
+                console.log(`Auto-retrying slide ${slideIndex + 1} (attempt ${_autoRetryCount + 2}/3) after failure...`);
+                return createSlideLayout(templateId, slideIndex, autoAdvance, true, _autoRetryCount + 1);
             }
 
             // Mark slide with error

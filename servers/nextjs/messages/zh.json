@@ -1,4 +1,27 @@
 {
+  "TemplateModel": {
+    "sectionTitle": "自定义模板视觉模型",
+    "sectionDesc": "上传自定义模板时需要视觉能力的模型来解析 PPT 截图。若当前模型不支持视觉，可在此指定一个支持视觉的模型（使用不同的 Provider 时填写对应的 URL 和 API Key）。留空则使用上方配置的默认模型。",
+    "modelLabel": "视觉模型名称（可选）",
+    "modelPlaceholder": "例如：Qwen/Qwen2.5-VL-72B-Instruct、gpt-4o",
+    "urlLabel": "视觉模型 API URL（可选）",
+    "urlPlaceholder": "例如：https://api.siliconflow.cn/v1",
+    "apiKeyLabel": "视觉模型 API Key（可选）",
+    "apiKeyPlaceholder": "留空则复用上方 API Key",
+    "fallbackHint": "留空时自动使用上方配置的默认模型。"
+  },
+  "Sidebar": {
+    "dashboard": "主页",
+    "templates": "模板",
+    "smart": "智能",
+    "themes": "主题",
+    "help": "帮助",
+    "community": "社区",
+    "settings": "设置",
+    "newPresentation": "新建演示文稿",
+    "newTheme": "新建主题",
+    "new": "新建"
+  },
   "Common": {
     "loading": "加载中...",
     "error": "出错了",

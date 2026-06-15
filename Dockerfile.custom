@@ -15,9 +15,12 @@ RUN --mount=type=cache,target=/root/.npm \
 COPY servers/nextjs /app/servers/nextjs
 RUN npm run build && rm -rf .next-build/cache
 
-# 最终镜像：官方底座 + 我们新编译的 Next.js
+# 最终镜像：官方底座 + 我们新编译的 Next.js + 修改过的 FastAPI
 FROM base
 
 COPY --from=nextjs-builder /app/servers/nextjs/.next-build/standalone/ /app/servers/nextjs/
 COPY --from=nextjs-builder /app/servers/nextjs/public /app/servers/nextjs/public
 COPY --from=nextjs-builder /app/servers/nextjs/.next-build/static /app/servers/nextjs/.next-build/static
+
+# 覆盖修改过的 FastAPI 源码（依赖已在底座镜像中安装，无需重装）
+COPY servers/fastapi /app/servers/fastapi

@@ -238,6 +238,19 @@ def get_custom_model_env():
     return os.getenv("CUSTOM_MODEL")
 
 
+def get_template_model_env():
+    return os.getenv("TEMPLATE_MODEL")
+
+
+def get_template_llm_url_env():
+    return os.getenv("TEMPLATE_LLM_URL")
+
+
+def get_template_llm_api_key_env():
+    return os.getenv("TEMPLATE_LLM_API_KEY")
+
+
+
 def get_pexels_api_key_env():
     return os.getenv("PEXELS_API_KEY")
 

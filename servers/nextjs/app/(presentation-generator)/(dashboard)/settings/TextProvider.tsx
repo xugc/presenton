@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -37,6 +38,7 @@ interface ModelOption {
 const MANUAL_MODEL_PROVIDERS = new Set(["vertex", "azure", "bedrock"]);
 
 const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
+  const tTpl = useTranslations("TemplateModel");
   const [openProviderSelect, setOpenProviderSelect] = useState(false);
   const [openModelSelect, setOpenModelSelect] = useState(false);
   const [availableModels, setAvailableModels] = useState<ModelOption[]>([]);
@@ -893,6 +895,53 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
           </p>
         </div>
       )}
+
+      {/* Template Vision Model */}
+      <div className="bg-white flex flex-col lg:flex-row justify-between items-start gap-6 p-10 rounded-[12px]">
+        <div className="max-w-[290px] shrink-0">
+          <h4 className="text-xl font-normal text-[#191919]">{tTpl("sectionTitle")}</h4>
+          <p className="mt-2.5 text-sm text-gray-500">{tTpl("sectionDesc")}</p>
+        </div>
+        <div className="flex flex-1 min-w-0 flex-col gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              {tTpl("modelLabel")}
+            </label>
+            <input
+              type="text"
+              value={llmConfig.TEMPLATE_MODEL || ""}
+              onChange={(e) => onInputChange(e.target.value, "TEMPLATE_MODEL")}
+              className="w-full px-3 py-3 outline-none border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+              placeholder={tTpl("modelPlaceholder")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              {tTpl("urlLabel")}
+            </label>
+            <input
+              type="text"
+              value={llmConfig.TEMPLATE_LLM_URL || ""}
+              onChange={(e) => onInputChange(e.target.value, "TEMPLATE_LLM_URL")}
+              className="w-full px-3 py-3 outline-none border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+              placeholder={tTpl("urlPlaceholder")}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              {tTpl("apiKeyLabel")}
+            </label>
+            <input
+              type="password"
+              value={llmConfig.TEMPLATE_LLM_API_KEY || ""}
+              onChange={(e) => onInputChange(e.target.value, "TEMPLATE_LLM_API_KEY")}
+              className="w-full px-3 py-3 outline-none border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+              placeholder={tTpl("apiKeyPlaceholder")}
+            />
+          </div>
+          <p className="text-xs text-gray-400">{tTpl("fallbackHint")}</p>
+        </div>
+      </div>
 
       {/* <div className="bg-white flex justify-between items-center p-10 rounded-[12px]">
                 <div className=' max-w-[290px]'>

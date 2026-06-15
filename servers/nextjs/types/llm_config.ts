@@ -76,6 +76,11 @@ export interface LLMConfig {
   CUSTOM_LLM_API_KEY?: string;
   CUSTOM_MODEL?: string;
 
+  // Template Vision Model (overrides the default model for custom template creation)
+  TEMPLATE_MODEL?: string;
+  TEMPLATE_LLM_URL?: string;
+  TEMPLATE_LLM_API_KEY?: string;
+
   // Image providers
   DISABLE_IMAGE_GENERATION?: boolean;
   IMAGE_PROVIDER?: string;

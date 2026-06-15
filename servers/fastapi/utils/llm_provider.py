@@ -36,6 +36,7 @@ from utils.get_env import (
     get_openai_model_env,
     get_cerebras_model_env,
     get_openrouter_model_env,
+    get_template_model_env,
     get_together_model_env,
     get_vertex_model_env,
 )
@@ -181,3 +182,9 @@ def get_llm_client() -> OpenAI:
 def get_large_model() -> str:
     """Resolved model name for the configured LLM provider (same as runtime `get_model`)."""
     return get_model()
+
+
+def get_template_model() -> str:
+    """Model name used for custom template creation (vision required).
+    Falls back to the default provider model if TEMPLATE_MODEL is not set."""
+    return get_template_model_env() or get_model()

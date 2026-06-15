@@ -24,6 +24,8 @@ from llmai.shared import (
 
 from enums.llm_provider import LLMProvider
 from utils.get_env import (
+    get_template_llm_url_env,
+    get_template_llm_api_key_env,
     get_azure_openai_api_key_env,
     get_azure_openai_api_version_env,
     get_azure_openai_base_url_env,
@@ -353,3 +355,16 @@ def get_extra_body() -> Optional[dict]:
     if get_llm_provider() == LLMProvider.CUSTOM and disable_thinking():
         return {"enable_thinking": False}
     return None
+
+
+def get_template_llm_config() -> ClientConfig:
+    """Client config for custom template creation (vision).
+    If TEMPLATE_LLM_URL is set, uses that OpenAI-compatible endpoint with
+    TEMPLATE_LLM_API_KEY; otherwise falls back to the global LLM config."""
+    template_url = (get_template_llm_url_env() or "").strip()
+    if template_url:
+        return OpenAIClientConfig(
+            base_url=template_url,
+            api_key=get_template_llm_api_key_env() or "null",
+        )
+    return get_llm_config()

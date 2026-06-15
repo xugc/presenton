@@ -6,8 +6,8 @@ from llmai import get_client
 from llmai.shared import ImageContentPart, SystemMessage, TextResponse, UserMessage
 
 from enums.llm_provider import LLMProvider
-from utils.llm_config import get_llm_config
-from utils.llm_provider import get_llm_provider, get_model
+from utils.llm_config import get_template_llm_config
+from utils.llm_provider import get_llm_provider, get_model, get_template_model
 from utils.llm_utils import extract_text
 from utils.template_vision_errors import (
     VISION_LAYOUT_USER_MESSAGE,
@@ -30,8 +30,10 @@ def _exception_message(exc: Exception) -> str:
 
 
 def _resolve_template_provider_and_model() -> tuple[LLMProvider, str]:
-    """Uses the configured text LLM; slide layout generation requires vision (image parts)."""
-    return get_llm_provider(), get_model()
+    """Uses the configured text LLM with the template model override if set.
+    Slide layout generation requires vision (image parts); set TEMPLATE_MODEL to a
+    vision-capable model without changing the default PPT generation model."""
+    return get_llm_provider(), get_template_model()
 
 
 def _provider_label(provider: LLMProvider) -> str:
@@ -90,7 +92,7 @@ async def _call_template_provider_with_llmai(
     image_bytes: Optional[bytes] = None,
     media_type: str = "image/png",
 ) -> str:
-    client = get_client(config=get_llm_config())
+    client = get_client(config=get_template_llm_config())
     response = await asyncio.to_thread(
         client.generate,
         model=model,
